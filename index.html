@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+  <title>Tecla Edu - Comunicação e Jogos</title>
+  <meta name="description" content="Espaço educativo e de comunicação aumentativa para autismo.">
+  <meta name="theme-color" content="#4b9cd3">
+  
+  <!-- Manifest Simulado para PWA (em produção seria um arquivo separado) -->
+  <link rel="manifest" href="data:application/manifest+json;base64,ewogICJuYW1lIjogIlRlY2xhIEVkdSIsCiAgInNob3J0X25hbWUiOiAiVGVjbGEiLAogICJzdGFydF91cmwiOiAiLiIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgImJhY2tncm91bmRfY29xvciI6ICIjZmZmOWYwIiwKICAidGhlbWVfY29sb3IiOiAiIzRiOWNkMyIsCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImh0dHBzOi8vdmlhLnBsYWNlaG9sZGVyLmNvbS8xOTIiLAogICAgICAic2l6ZXMiOiAiMTkyeDE5MiIsCiAgICAgICJ0eXBlIjogImltYWdlL3BuZyIKICAgIH0KICBdCn0=">
+
+  <style>
+    /* --- CSS CORE --- */
+    :root {
+      --primary: #4b9cd3;
+      --secondary: #ffaf40;
+      --bg: #fff9f0;
+      --card-bg: #ffffff;
+      --text: #333;
+      --success: #32cd32;
+      --danger: #ff6b6b;
+      --shadow: 0 4px 12px rgba(0,0,0,0.1);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Comic Sans MS', 'Chalkboard SE', sans-serif; /* Fonte amigável e legível */
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      padding-bottom: 80px; /* Espaço para footer se necessário */
+    }
+
+    /* --- HEADER & MENU --- */
+    header {
+      background-color: var(--primary);
+      color: white;
+      padding: 15px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    }
+
+    .header-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hamburger {
+      background: none;
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      height: 100%;
+      width: 250px;
+      position: fixed;
+      z-index: 1001;
+      top: 0;
+      left: -260px;
+      background-color: white;
+      overflow-x: hidden;
+      transition: 0.3s;
+      box-shadow: 2px 0 15px rgba(0,0,0,0.2);
+      padding-top: 60px;
+    }
+
+    .sidebar.open { left: 0; }
+
+    .sidebar a {
+      padding: 15px 25px;
+      text-decoration: none;
+      font-size: 18px;
+      color: #555;
+      display: block;
+      transition: 0.2s;
+      border-bottom: 1px solid #eee;
+    }
+
+    .sidebar a:hover, .sidebar a.active {
+      background-color: #e1f0fb;
+      color: var(--primary);
+      font-weight: bold;
+    }
+
+    .sidebar .closebtn {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      font-size: 36px;
+      margin-left: 50px;
+      color: #888;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    .overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      display: none;
+    }
+    .overlay.show { display: block; }
+
+    /* --- GAMIFICATION BAR --- */
+    .gamification-bar {
+      background: #fff;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      font-weight: bold;
+      border-bottom: 2px solid #eee;
+    }
+    .score-item { display: flex; align-items: center; gap: 5px; }
+
+    /* --- MAIN CONTENT AREA --- */
+    .view-section {
+      display: none; /* Esconde todas as seções por padrão */
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+      animation: fadeIn 0.4s;
+    }
+    .view-section.active { display: block; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* --- COMPONENTS --- */
+    .card {
+      background: var(--card-bg);
+      padding: 20px;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    h2 { color: var(--primary); border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 0; }
+    
+    button.btn-primary {
+      background-color: var(--primary);
+      color: white;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+      transition: transform 0.1s;
+    }
+    button.btn-primary:active { transform: scale(0.98); }
+    
+    button.btn-secondary {
+      background-color: var(--secondary);
+      color: white;
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      font-size: 16px;
+      border: 2px solid #ddd;
+      border-radius: 10px;
+      font-family: inherit;
+    }
+
+    /* --- PICTOGRAMAS --- */
+    .pictogramas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+      gap: 15px;
+      margin-top: 15px;
+    }
+
+    .pictograma {
+      background-color: #e1f0fb;
+      padding: 10px;
+      text-align: center;
+      border-radius: 12px;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 1;
+    }
+
+    .pictograma:hover { background-color: #d0e7fa; border-color: var(--primary); }
+    .pictograma .emoji { font-size: 40px; display: block; margin-bottom: 5px; }
+    .pictograma .label { font-size: 14px; line-height: 1.2; font-weight: bold; }
+
+    /* --- JOGOS --- */
+    .game-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+    .memory-card {
+      background: var(--primary);
+      aspect-ratio: 1;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: transparent;
+      transition: transform 0.3s;
+    }
+    .memory-card.flipped {
+      background: white;
+      color: #333;
+      border: 2px solid var(--primary);
+      transform: rotateY(180deg);
+    }
+
+    /* --- DASHBOARD --- */
+    .stats-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .stat-box {
+      flex: 1 1 150px;
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 12px;
+      text-align: center;
+      border: 1px solid #eee;
+    }
+    .stat-number { font-size: 24px; font-weight: bold; color: var(--primary); }
+    
+    /* Simple CSS Chart */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      height: 150px;
+      margin-top: 20px;
+      padding-bottom: 5px;
+      border-bottom: 2px solid #ccc;
+    }
+    .bar {
+      flex: 1;
+      background: var(--primary);
+      border-radius: 5px 5px 0 0;
+      text-align: center;
+      color: white;
+      font-size: 10px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transition: height 0.5s;
+    }
+
+    /* --- EXTERNAL LINKS --- */
+    .link-list { list-style: none; padding: 0; }
+    .link-list li {
+      background: white;
+      margin-bottom: 10px;
+      padding: 15px;
+      border-radius: 10px;
+      border-left: 5px solid var(--secondary);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+    .link-list a { text-decoration: none; color: var(--primary); font-weight: bold; }
+
+    /* --- OFFLINE INDICATOR --- */
+    #connection-status {
+      text-align: center;
+      padding: 5px;
+      font-size: 12px;
+      background: #eee;
+      color: #666;
+    }
+    #connection-status.offline { background: #ff6b6b; color: white; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Overlay for Mobile Menu -->
+  <div id="overlay" class="overlay" onclick="toggleMenu()"></div>
+
+  <!-- Sidebar Menu -->
+  <nav id="mySidebar" class="sidebar">
+    <button class="closebtn" onclick="toggleMenu()">&times;</button>
+    <a href="#" onclick="navigate('home')">🏠 Início / Home</a>
+    <a href="#" onclick="navigate('games')">🎮 Jogos / Games</a>
+    <a href="#" onclick="navigate('dashboard')">📊 Relatórios / Dashboard</a>
+    <a href="#" onclick="navigate('settings')">⚙️ Configurações / Settings</a>
+    <a href="#" onclick="navigate('links')">🔗 Conexões / Links</a>
+  </nav>
+
+  <!-- Header -->
+  <header>
+    <div class="header-title">
+      <button class="hamburger" onclick="toggleMenu()">☰</button>
+      <span>🧠 Tecla Edu</span>
+    </div>
+    <div>
+      <select id="idioma-global" onchange="mudarIdioma()" style="margin:0; padding: 5px; width: auto;">
+        <option value="pt-PT">🇵🇹 PT</option>
+        <option value="en-US">🇺🇸 EN</option>
+      </select>
+    </div>
+  </header>
+
+  <div id="connection-status">🟢 Online - Dados sincronizados</div>
+  
+  <!-- Gamification Bar -->
+  <div class="gamification-bar">
+    <div class="score-item">⭐ <span id="star-count">0</span></div>
+    <div class="score-item">🏆 Nível <span id="level-count">1</span></div>
+  </div>
+
+  <!-- SECTION: HOME (Communicator) -->
+  <section id="home" class="view-section active">
+    <div class="card">
+      <label for="entrada">💬 <strong>Falar / Speak:</strong></label>
+      <div style="display:flex; gap:5px;">
+        <input type="text" id="entrada" placeholder="..." />
+        <button style="width: auto;" onclick="falarVoz()">🎙️</button>
+      </div>
+      <button class="btn-primary" onclick="processarFala()">🔊 Reproduzir / Play</button>
+      
+      <div id="resposta-agente" style="margin-top:10px; font-style: italic; color: #666; font-size: 0.9em;"></div>
+    </div>
+
+    <div class="card">
+      <h3>Sentimentos & Necessidades</h3>
+      <div class="pictogramas-grid" id="grid-pictogramas">
+        <!-- Pictogramas injetados via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: GAMES -->
+  <section id="games" class="view-section">
+    <div class="card">
+      <h2>🎮 Área de Aprendizagem</h2>
+      <p>Ganhe estrelas completando atividades!</p>
+      
+      <div style="display:flex; gap:10px; margin-bottom: 20px;">
+        <button class="btn-secondary" onclick="iniciarJogoMemoria()">Jogo da Memória</button>
+        <button class="btn-secondary" onclick="iniciarJogoPalavras()">Qual é a Palavra?</button>
+      </div>
+
+      <!-- Area do Jogo -->
+      <div id="area-jogo" style="display:none; background:#f0f8ff; padding:15px; border-radius:10px;">
+        <h3 id="titulo-jogo">Jogo</h3>
+        <div id="tabuleiro-jogo"></div>
+        <p id="feedback-jogo" style="font-weight:bold; color:var(--primary); text-align:center;"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION: DASHBOARD -->
+  <section id="dashboard" class="view-section">
+    <div class="card">
+      <h2>📊 Progresso & Emoções</h2>
+      
+      <div class="stats-container">
+        <div class="stat-box">
+          <div class="stat-number" id="dash-frases">0</div>
+          <div>Frases Faladas</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" id="dash-jogos">0</div>
+          <div>Jogos Ganhos</div>
+        </div>
+      </div>
+
+      <h3>Atividade Semanal (Frases)</h3>
+      <div class="bar-chart" id="grafico-semanal">
+        <!-- Barras geradas via JS -->
+      </div>
+
+      <h3>Histórico Recente</h3>
+      <ul id="lista-historico" style="list-style: none; padding: 0; color: #666;"></ul>
+      
+      <button class="btn-secondary" onclick="exportarRelatorio()">📄 Baixar Relatório (PDF Simulado)</button>
+    </div>
+  </section>
+
+  <!-- SECTION: SETTINGS (Edit Pictograms) -->
+  <section id="settings" class="view-section">
+    <div class="card">
+      <h2>⚙️ Configurar Pictogramas</h2>
+      <p>Adicione novos cartões para a tela inicial.</p>
+      
+      <label>Texto (PT):</label>
+      <input type="text" id="novo-texto-pt" placeholder="Ex: Quero Água">
+      
+      <label>Texto (EN):</label>
+      <input type="text" id="novo-texto-en" placeholder="Ex: I want water">
+      
+      <label>Emoji:</label>
+      <input type="text" id="novo-emoji" placeholder="💧" style="font-size:24px; width: 60px;">
+      
+      <button class="btn-primary" onclick="adicionarPictograma()">➕ Adicionar Cartão</button>
+      <button class="btn-secondary" style="background:#ff6b6b;" onclick="resetarFabrica()">⚠️ Resetar Tudo</button>
+    </div>
+  </section>
+
+  <!-- SECTION: LINKS -->
+  <section id="links" class="view-section">
+    <div class="card">
+      <h2>🔗 Conexões Externas</h2>
+      <p>Integração com plataformas parceiras.</p>
+      <ul class="link-list">
+        <li>
+          <span>🤖 Agente Fundido (API)</span>
+          <a href="#" onclick="alert('Conectando ao Agente...')">Conectar</a>
+        </li>
+        <li>
+          <span>🏫 Plataforma Escolar</span>
+          <a href="https://classroom.google.com" target="_blank">Acessar</a>
+        </li>
+        <li>
+          <span>👩‍⚕️ Portal do Terapeuta</span>
+          <a href="#">Enviar Dados</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- Audio Ambiente -->
+  <audio id="som-sucesso" src="data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YXIGAACBhYqFbF1fdJivrJBhNjCOq6yQYTYwjquskGE2MI6rrJBhNjCOq6yQYTYwjquskGE2MI6rrJBhNjCOq6yQYTYwjquskGE2MI6rrJBhNjCOq6yQYTYw"></audio>
+
+  <script>
+    /* --- ESTADO GLOBAL & DADOS INICIAIS --- */
+    const defaultPictogramas = [
+      { pt: 'Quero comer', en: 'I want to eat', emoji: '🍽️' },
+      { pt: 'Banheiro', en: 'Bathroom', emoji: '🚻' },
+      { pt: 'Estou feliz', en: 'I am happy', emoji: '😊' },
+      { pt: 'Quero brincar', en: 'I want to play', emoji: '🧸' },
+      { pt: 'Estou triste', en: 'I am sad', emoji: '😢' },
+      { pt: 'Estou com dor', en: 'I am in pain', emoji: '🤕' },
+      { pt: 'Sim', en: 'Yes', emoji: '👍' },
+      { pt: 'Não', en: 'No', emoji: '👎' }
+    ];
+
+    let estado = {
+      pictogramas: [],
+      historico: [],
+      pontos: 0,
+      nivel: 1,
+      atividadeSemanal: [2, 5, 8, 3, 10, 15, 4] // Dados simulados
+    };
+
+    /* --- INICIALIZAÇÃO --- */
+    window.onload = function() {
+      carregarDados();
+      renderizarPictogramas();
+      atualizarGamificacao();
+      renderizarGrafico();
+      verificarConexao();
+      
+      // Service Worker Dummy Registration (Para PWA)
+      if ('serviceWorker' in navigator) {
+        // navigator.serviceWorker.register('/sw.js'); // Em um ambiente real
+        console.log("Service Worker suportado.");
+      }
+    };
+
+    /* --- NAVEGAÇÃO & UI --- */
+    function toggleMenu() {
+      const sidebar = document.getElementById("mySidebar");
+      const overlay = document.getElementById("overlay");
+      if (sidebar.classList.contains('open')) {
+        sidebar.classList.remove('open');
+        overlay.classList.remove('show');
+      } else {
+        sidebar.classList.add('open');
+        overlay.classList.add('show');
+      }
+    }
+
+    function navigate(sectionId) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById(sectionId).classList.add('active');
+      toggleMenu(); // Fecha menu ao clicar
+    }
+
+    /* --- LÓGICA DE DADOS (LOCALSTORAGE) --- */
+    function carregarDados() {
+      const saved = localStorage.getItem('teclaEduState');
+      if (saved) {
+        estado = JSON.parse(saved);
+      } else {
+        estado.pictogramas = [...defaultPictogramas];
+      }
+    }
+
+    function salvarDados() {
+      localStorage.setItem('teclaEduState', JSON.stringify(estado));
+      atualizarGamificacao();
+      renderizarGrafico(); // Atualiza dashboard se houver novos dados
+    }
+
+    function resetarFabrica() {
+      if(confirm("Deseja apagar todos os dados e personalizações?")) {
+        localStorage.removeItem('teclaEduState');
+        location.reload();
+      }
+    }
+
+    /* --- CORE: COMUNICAÇÃO --- */
+    function renderizarPictogramas() {
+      const grid = document.getElementById('grid-pictogramas');
+      grid.innerHTML = '';
+      const lang = document.getElementById('idioma-global').value;
+      
+      estado.pictogramas.forEach(pic => {
+        const div = document.createElement('div');
+        div.className = 'pictograma';
+        div.onclick = () => usarFrase(pic.pt, pic.en);
+        
+        const texto = lang === 'pt-PT' ? pic.pt : pic.en;
+        div.innerHTML = `<span class="emoji">${pic.emoji}</span><span class="label">${texto}</span>`;
+        grid.appendChild(div);
+      });
+    }
+
+    function mudarIdioma() {
+      renderizarPictogramas();
+    }
+
+    function usarFrase(pt, en) {
+      const lang = document.getElementById('idioma-global').value;
+      const texto = lang === 'pt-PT' ? pt : en;
+      document.getElementById('entrada').value = texto;
+      processarFala();
+    }
+
+    async function processarFala() {
+      const texto = document.getElementById('entrada').value;
+      const lang = document.getElementById('idioma-global').value;
+
+      if (!texto) return;
+
+      // 1. Sintetizar Voz (TTS)
+      const synth = window.speechSynthesis;
+      // Cancelar falas anteriores
+      synth.cancel(); 
+      const utterThis = new SpeechSynthesisUtterance(texto);
+      utterThis.lang = lang;
+      synth.speak(utterThis);
+
+      // 2. Mock API Agente Fundido
+      try {
+        // Simulação de chamada externa
+        document.getElementById('resposta-agente').innerText = "Processando cognitivamente...";
+        // Simulando delay de rede
+        setTimeout(() => {
+           const resposta = lang === 'pt-PT' ? "Entendi. Estou aqui com você." : "I understood. I am here with you.";
+           document.getElementById('resposta-agente').innerText = `🤖: ${resposta}`;
+        }, 1000);
+      } catch (e) {
+        console.log("Modo Offline ativado");
+      }
+
+      // 3. Registrar Estatísticas
+      estado.historico.unshift({ texto, data: new Date().toISOString() });
+      if (estado.historico.length > 20) estado.historico.pop();
+      
+      // Atualizar estatística de hoje (simulada na última posição do array)
+      estado.atividadeSemanal[6]++; 
+      
+      ganharPontos(1); // Ganha 1 ponto por comunicar
+      salvarDados();
+    }
+
+    function falarVoz() {
+      const lang = document.getElementById('idioma-global').value;
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      
+      if (!SpeechRecognition) {
+        alert("Seu navegador não suporta reconhecimento de voz.");
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = lang;
+      recognition.start();
+
+      recognition.onresult = function(event) {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('entrada').value = transcript;
+        processarFala();
+      };
+    }
+
+    /* --- CONFIGURAÇÕES: EDITAR --- */
+    function adicionarPictograma() {
+      const pt = document.getElementById('novo-texto-pt').value;
+      const en = document.getElementById('novo-texto-en').value;
+      const emoji = document.getElementById('novo-emoji').value;
+
+      if (pt && en && emoji) {
+        estado.pictogramas.push({ pt, en, emoji });
+        salvarDados();
+        renderizarPictogramas();
+        alert('Cartão criado com sucesso!');
+        document.getElementById('novo-texto-pt').value = '';
+        document.getElementById('novo-emoji').value = '';
+      } else {
+        alert('Preencha todos os campos.');
+      }
+    }
+
+    /* --- GAMIFICAÇÃO & JOGOS --- */
+    function ganharPontos(qtd) {
+      estado.pontos += qtd;
+      if (estado.pontos > estado.nivel * 50) {
+        estado.nivel++;
+        // Tocar som de level up (opcional)
+        alert(`🎉 Parabéns! Você subiu para o nível ${estado.nivel}!`);
+      }
+      atualizarGamificacao();
+    }
+
+    function atualizarGamificacao() {
+      document.getElementById('star-count').innerText = estado.pontos;
+      document.getElementById('level-count').innerText = estado.nivel;
+      document.getElementById('dash-frases').innerText = estado.historico.length; // Simplificação
+      document.getElementById('dash-jogos').innerText = Math.floor(estado.pontos / 10);
+    }
+
+    /* Jogo da Memória Simples */
+    function iniciarJogoMemoria() {
+      const area = document.getElementById('area-jogo');
+      const tabuleiro = document.getElementById('tabuleiro-jogo');
+      area.style.display = 'block';
+      document.getElementById('titulo-jogo').innerText = "Jogo da Memória";
+      
+      // Selecionar 4 pictogramas aleatórios e duplicar
+      let itens = estado.pictogramas.slice(0, 4); 
+      // Se tiver menos de 4, usa todos
+      if(estado.pictogramas.length < 4) itens = estado.pictogramas;
+      
+      let cartas = [...itens, ...itens];
+      cartas.sort(() => Math.random() - 0.5); // Embaralhar
+
+      tabuleiro.className = 'game-board';
+      tabuleiro.innerHTML = '';
+
+      let flippedCards = [];
+      let matchedCount = 0;
+
+      cartas.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'memory-card';
+        card.dataset.emoji = item.emoji;
+        card.onclick = () => {
+          if (flippedCards.length < 2 && !card.classList.contains('flipped')) {
+            card.classList.add('flipped');
+            card.innerText = item.emoji;
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+              setTimeout(() => {
+                if (flippedCards[0].dataset.emoji === flippedCards[1].dataset.emoji) {
+                  // Match
+                  flippedCards = [];
+                  matchedCount++;
+                  // Audio feedback
+                  if (matchedCount === itens.length) {
+                    document.getElementById('feedback-jogo').innerText = "Venceu! +10 Estrelas!";
+                    ganharPontos(10);
+                    salvarDados();
+                  }
+                } else {
+                  // No match
+                  flippedCards[0].classList.remove('flipped');
+                  flippedCards[0].innerText = '';
+                  flippedCards[1].classList.remove('flipped');
+                  flippedCards[1].innerText = '';
+                  flippedCards = [];
+                }
+              }, 1000);
+            }
+          }
+        };
+        tabuleiro.appendChild(card);
+      });
+      document.getElementById('feedback-jogo').innerText = "";
+    }
+
+    function iniciarJogoPalavras() {
+      const area = document.getElementById('area-jogo');
+      const tabuleiro = document.getElementById('tabuleiro-jogo');
+      area.style.display = 'block';
+      document.getElementById('titulo-jogo').innerText = "Qual é a palavra?";
+      
+      // Escolher 1 pictograma alvo
+      const alvo = estado.pictogramas[Math.floor(Math.random() * estado.pictogramas.length)];
+      const lang = document.getElementById('idioma-global').value;
+      const respostaCorreta = lang === 'pt-PT' ? alvo.pt : alvo.en;
+
+      tabuleiro.className = ''; 
+      tabuleiro.style.textAlign = 'center';
+      
+      let html = `<div style="font-size:60px; margin-bottom:20px;">${alvo.emoji}</div>`;
+      html += `<div style="display:flex; flex-direction:column; gap:10px;">`;
+      
+      // Gerar opções erradas
+      let opcoes = [alvo];
+      while (opcoes.length < 3) {
+        let rand = estado.pictogramas[Math.floor(Math.random() * estado.pictogramas.length)];
+        if (!opcoes.includes(rand)) opcoes.push(rand);
+      }
+      opcoes.sort(() => Math.random() - 0.5);
+
+      opcoes.forEach(opt => {
+        const txt = lang === 'pt-PT' ? opt.pt : opt.en;
+        html += `<button class="btn-primary" onclick="verificarPalavra('${txt}', '${respostaCorreta}')">${txt}</button>`;
+      });
+      html += `</div>`;
+      
+      tabuleiro.innerHTML = html;
+      document.getElementById('feedback-jogo').innerText = "";
+    }
+
+    function verificarPalavra(escolha, correta) {
+      if (escolha === correta) {
+        document.getElementById('feedback-jogo').innerText = "Correto! +5 Estrelas!";
+        document.getElementById('feedback-jogo').style.color = "green";
+        ganharPontos(5);
+        salvarDados();
+        setTimeout(iniciarJogoPalavras, 1500);
+      } else {
+        document.getElementById('feedback-jogo').innerText = "Tente novamente.";
+        document.getElementById('feedback-jogo').style.color = "red";
+      }
+    }
+
+    /* --- DASHBOARD & ANALYTICS --- */
+    function renderizarGrafico() {
+      const chart = document.getElementById('grafico-semanal');
+      chart.innerHTML = '';
+      const max = Math.max(...estado.atividadeSemanal, 10); // Escala
+      
+      const dias = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
+      
+      estado.atividadeSemanal.forEach((val, i) => {
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        const heightPct = (val / max) * 100;
+        bar.style.height = `${heightPct}%`;
+        bar.innerText = val > 0 ? val : '';
+        bar.title = `${dias[i]}: ${val} interações`;
+        chart.appendChild(bar);
+      });
+
+      // Histórico Lista
+      const lista = document.getElementById('lista-historico');
+      lista.innerHTML = '';
+      estado.historico.slice(0, 5).forEach(h => {
+        const li = document.createElement('li');
+        li.innerText = `🗣️ "${h.texto}"`;
+        lista.appendChild(li);
+      });
+    }
+
+    function exportarRelatorio() {
+      // Simulação de PDF
+      const report = `RELATÓRIO TECLA EDU\n\nNível: ${estado.nivel}\nFrases: ${estado.historico.length}\nAtividade Semanal: ${estado.atividadeSemanal.join(', ')}`;
+      const blob = new Blob([report], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Relatorio_Tecla.txt';
+      a.click();
+    }
+
+    /* --- OFFLINE CHECKER --- */
+    function verificarConexao() {
+      const statusDiv = document.getElementById('connection-status');
+      
+      const updateStatus = () => {
+        if (navigator.onLine) {
+          statusDiv.innerText = "🟢 Online - Sincronizado";
+          statusDiv.classList.remove('offline');
+        } else {
+          statusDiv.innerText = "🔴 Offline - Modo Local Ativo";
+          statusDiv.classList.add('offline');
+        }
+      };
+
+      window.addEventListener('online', updateStatus);
+      window.addEventListener('offline', updateStatus);
+      updateStatus();
+    }
+
+  </script>
+</body>
+</html>
+
